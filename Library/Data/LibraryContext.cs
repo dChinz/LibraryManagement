@@ -14,6 +14,7 @@ namespace Library.Data
         public virtual DbSet<BorrowRecord> BorrowRecords { get; set; }
         public virtual DbSet<Fine> Fines { get; set; }
         public virtual DbSet<FinePerDay> FinePerDays { get; set; }
+        public virtual DbSet<BookCopy> BookCopies { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -24,6 +25,7 @@ namespace Library.Data
             modelBuilder.Entity<Category>().ToTable(nameof(Category));
             modelBuilder.Entity<User>().ToTable(nameof(User));
             modelBuilder.Entity<FinePerDay>().ToTable(nameof(FinePerDay));
+            modelBuilder.Entity<BookCopy>().ToTable(nameof(BookCopy));
         }
     }
 }

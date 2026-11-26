@@ -3,6 +3,8 @@ using Library.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+namespace Library.Controllers
+{
 public class MemberController : Controller
 {
     private readonly LibraryContext _context;
@@ -15,17 +17,32 @@ public class MemberController : Controller
     // GET: MEMBERS
     public async Task<IActionResult> Index(int page = 1, int pageSize = 10)
     {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
         var query = _context.Members
-            .Where(m => m.DeletedAt == null || m.DeletedAt == default(DateTime))
-            .OrderBy(m => m.CreatedAt)
+            .Where(m => m.DeletedAt == null)
             .OrderByDescending(c => c.Id);
 
         int totalItems = await query.CountAsync();
 
-        var member = await query
+        var rows = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .Select(m => new
+            {
+                Member = m,
+                BorrowingCount = m.BorrowRecords.Count(b => b.ReturnDate == null),
+                OverdueCount = m.BorrowRecords.Count(b => b.ReturnDate == null && b.DueDate < DateTime.Now)
+            })
             .ToListAsync();
+
+        var member = rows.Select(x =>
+        {
+            x.Member.BorrowingCount = x.BorrowingCount;
+            x.Member.OverdueCount = x.OverdueCount;
+            return x.Member;
+        }).ToList();
 
         ViewBag.Pagination = new PaginationViewModel
         {
@@ -116,7 +133,7 @@ public class MemberController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id,  Member member)
+    public async Task<IActionResult> Edit(int? id, Member member)
     {
         if (id != member.Id)
         {
@@ -185,4 +202,5 @@ public class MemberController : Controller
     {
         return _context.Members.Any(e => e.Id == id);
     }
+}
 }

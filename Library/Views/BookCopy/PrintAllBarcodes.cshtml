@@ -1,0 +1,329 @@
+﻿
+@model List<Library.Models.BookCopy>
+
+@{
+    ViewData["Title"] = "In toàn bộ mã vạch";
+
+    var book = Model.FirstOrDefault()?.Book;
+    var bookTitle = book?.Title ?? "Chưa xác định";
+    var isbn = book?.Isbn ?? "";
+}
+
+<div class="container-fluid barcode-page">
+
+    <!-- Tiêu đề -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <div>
+            <h1 class="mb-1">In toàn bộ mã vạch</h1>
+            <p class="text-muted mb-0">
+                In mã vạch cho tất cả bản sao của đầu sách
+            </p>
+        </div>
+
+        <a asp-controller="Book"
+           asp-action="Details"
+           asp-route-id="@ViewBag.BookId"
+           class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Quay lại
+        </a>
+    </div>
+
+    <!-- Thông tin -->
+    <div class="card mb-4 no-print">
+        <div class="card-header">
+            <h3 class="card-title mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                Thông tin đầu sách
+            </h3>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="text-muted small">Tên sách</div>
+                    <div class="fw-semibold">@bookTitle</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="text-muted small">ISBN</div>
+                    <div>@(string.IsNullOrWhiteSpace(isbn) ? "Chưa cập nhật" : isbn)</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="text-muted small">Tổng số bản sao</div>
+                    <div class="fw-semibold text-primary">
+                        @Model.Count bản sao
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách mã vạch -->
+    <div class="card mb-4">
+
+        <div class="card-header d-flex justify-content-between align-items-center no-print">
+            <h3 class="card-title mb-0">
+                <i class="bi bi-upc-scan me-2"></i>
+                Danh sách tem mã vạch
+            </h3>
+
+            <span class="badge bg-primary">
+                @Model.Count tem
+            </span>
+
+            <button type="button"
+                    class="btn btn-sm btn-primary"
+                    onclick="window.print()"
+                    @(Model.Count == 0 ? "disabled" : "")>
+                <i class="bi bi-printer me-1"></i>
+                In toàn bộ mã vạch
+            </button>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Any())
+            {
+                <div id="printArea">
+
+                    <div class="barcode-grid">
+
+                        @foreach (var copy in Model)
+                        {
+                            <div class="barcode-label">
+
+                                <div class="barcode-book-title">
+                                    @copy.Book?.Title
+                                </div>
+
+                                <svg class="barcode-svg"
+                                     data-copy-id="@copy.CopyId"
+                                     role="img"
+                                     aria-label="Mã vạch @copy.CopyId">
+                                </svg>
+
+                                <div class="barcode-copy-id">
+                                    @copy.CopyId
+                                </div>
+
+                                <div class="barcode-info">
+
+                                    <div>
+                                        <strong>Xếp giá:</strong><br />
+                                        @(string.IsNullOrWhiteSpace(copy.CallNumber)
+                                            ? "Chưa cập nhật"
+                                            : copy.CallNumber)
+                                    </div>
+
+                                    <div>
+                                        <strong>Vị trí:</strong><br />
+                                        @(string.IsNullOrWhiteSpace(copy.ShelfCode)
+                                            ? "Chưa cập nhật"
+                                            : copy.ShelfCode)
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted py-5 no-print">
+                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                    <div class="fw-semibold">
+                        Chưa có bản sao sách
+                    </div>
+                    <small>
+                        Không có mã vạch nào để in.
+                    </small>
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .barcode-page {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .barcode-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 15px;
+    }
+
+    .barcode-label {
+        width: 360px;
+        min-height: 190px;
+        padding: 16px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #fff;
+        color: #212529;
+        text-align: center;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .barcode-book-title {
+        width: 100%;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .barcode-svg {
+        max-width: 100%;
+        height: 65px;
+    }
+
+    .barcode-copy-id {
+        font-family: monospace;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-top: 5px;
+    }
+
+    .barcode-info {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 8px;
+        font-size: 11px;
+        text-align: left;
+    }
+
+    .barcode-info > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    @@media print {
+
+        @@page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        body {
+            background: #fff !important;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        #printArea,
+        #printArea * {
+            visibility: visible !important;
+        }
+
+        #printArea {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        .barcode-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 4mm;
+        }
+
+        .barcode-label {
+            width: 80mm;
+            min-height: 40mm;
+            margin: 0;
+            padding: 4mm;
+            border: 1px solid #999;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .barcode-book-title {
+            font-size: 11px;
+            margin-bottom: 2mm;
+        }
+
+        .barcode-svg {
+            height: 17mm;
+        }
+
+        .barcode-copy-id {
+            font-size: 12px;
+            margin-top: 1mm;
+        }
+
+        .barcode-info {
+            font-size: 9px;
+            margin-top: 2mm;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const barcodeElements =
+            document.querySelectorAll(".barcode-svg");
+
+        if (typeof JsBarcode === "undefined") {
+            document.getElementById("printArea").innerHTML =
+                '<p class="text-danger">Không tải được thư viện tạo mã vạch. Vui lòng kiểm tra kết nối mạng.</p>';
+            return;
+        }
+
+        barcodeElements.forEach(function (element) {
+
+            const barcodeValue = element.dataset.copyId;
+
+            try {
+                JsBarcode(element, barcodeValue, {
+                    format: "CODE128",
+                    lineColor: "#000000",
+                    width: 2,
+                    height: 55,
+                    displayValue: false,
+                    margin: 5
+                });
+            }
+            catch (error) {
+                element.outerHTML =
+                    '<p class="text-danger">Không thể tạo mã vạch.</p>';
+            }
+
+        });
+
+    });
+</script>

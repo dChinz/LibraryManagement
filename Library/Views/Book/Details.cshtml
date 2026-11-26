@@ -1,238 +1,258 @@
-@model Library.Models.Book
+ @model Library.Models.Book
 @{
     ViewData["Title"] = "Chi tiết sách";
+    var bookCopies = ViewBag.BookCopies as List<Library.Models.BookCopy>
+        ?? new List<Library.Models.BookCopy>();
 }
+
 <div class="container-fluid">
     <!-- Tiêu đề -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="mb-1">Chi tiết sách</h1>
-            <p class="text-muted mb-0">Thông tin chi tiết của sách trong thư viện</p>
+            <p class="text-muted mb-0">Thông tin đầu sách và danh sách các bản sao trong thư viện</p>
         </div>
-        <div>
-            <a asp-action="Index" class="btn btn-secondary">
-                <i class="bi bi-arrow-left me-1"></i>
-                Quay lại
-            </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <!-- Thông tin sách -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-book me-2"></i>Thông tin sách
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Cột trái -->
+                        <div class="col-12 mb-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div>
+                                    <label class="form-label text-muted mb-1">Tên sách</label>
+                                    <h4 class="mb-0">@Model.Title</h4>
+                                </div>
+
+                                <div class="flex-shrink-0">
+                                    <img src="@Model.CoverImagePath"
+                                         alt="Bìa sách @Model.Title"
+                                         style="width: 80px; height: 110px; object-fit: cover; border-radius: 5px;" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <div class="fw-semibold mb-1">
+                                    <i class="bi bi-upc-scan me-2"></i>ISBN
+                                </div>
+                                <div>@Model.Isbn</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="fw-semibold mb-1">
+                                    <i class="bi bi-person me-2"></i>Tác giả
+                                </div>
+                                <div>@Model.Author</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="fw-semibold mb-1">
+                                    <i class="bi bi-building me-2"></i>Nhà xuất bản
+                                </div>
+                                <div>
+                                    @(string.IsNullOrWhiteSpace(Model.Publisher)
+                                        ? "Chưa cập nhật" : Model.Publisher)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cột phải -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <div class="fw-semibold mb-1">
+                                    <i class="bi bi-calendar3 me-2"></i>Năm xuất bản
+                                </div>
+                                <div>@(Model.PublishYear?.ToString() ?? "Chưa cập nhật")</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="fw-semibold mb-1">
+                                    <i class="bi bi-tags me-2"></i>Thể loại
+                                </div>
+                                <div>@(Model.Category?.Name ?? "Chưa xác định")</div>
+                            </div>
+
+                            <hr />
+
+                            <div class="mb-0">
+                                <label class="form-label text-muted">Mô tả</label>
+
+                                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                                {
+                                    <p class="mb-0">@Model.Description</p>
+                                }
+                                else
+                                {
+                                    <p class="text-muted mb-0">
+                                        Chưa có mô tả cho sách này.
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-    <div class="row">
-        <!-- Thông tin chính -->
-        <div class="col-lg-8">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h3 class="card-title mb-0">
-                        <i class="bi bi-book me-2"></i>
-                        Thông tin sách
-                    </h3>
-                </div>
-                <div class="card-body">
-                    <!-- Tên sách -->
-                    <div class="mb-4">
-                        <label class="form-label text-muted">
-                            Tên sách
-                        </label>
-                        <h4 class="mb-0">
-                            @Model.Title
-                        </h4>
-                    </div>
-                    <hr />
-                    <!-- ISBN -->
-                    <div class="row mb-3">
-                        <div class="col-md-4 fw-semibold">
-                            <i class="bi bi-upc-scan me-2"></i>
-                            ISBN
-                        </div>
-                        <div class="col-md-8">
-                            @Model.Isbn
-                        </div>
-                    </div>
-                    <!-- Tác giả -->
-                    <div class="row mb-3">
-                        <div class="col-md-4 fw-semibold">
-                            <i class="bi bi-person me-2"></i>
-                            Tác giả
-                        </div>
-                        <div class="col-md-8">
-                            @Model.Author
-                        </div>
-                    </div>
-                    <!-- Nhà xuất bản -->
-                    <div class="row mb-3">
-                        <div class="col-md-4 fw-semibold">
-                            <i class="bi bi-building me-2"></i>
-                            Nhà xuất bản
-                        </div>
-                        <div class="col-md-8">
-                            @(string.IsNullOrWhiteSpace(Model.Publisher)
-                                ? "Chưa cập nhật"
-                                : Model.Publisher)
-                        </div>
-                    </div>
-                    <!-- Năm xuất bản -->
-                    <div class="row mb-3">
-                        <div class="col-md-4 fw-semibold">
-                            <i class="bi bi-calendar3 me-2"></i>
-                            Năm xuất bản
-                        </div>
-                        <div class="col-md-8">
-                            @Model.PublishYear
-                        </div>
-                    </div>
-                    <!-- Thể loại -->
-                    <div class="row mb-3">
-                        <div class="col-md-4 fw-semibold">
-                            <i class="bi bi-tags me-2"></i>
-                            Thể loại
-                        </div>
-                        <div class="col-md-8">
-                            @(Model.Category?.Name ?? "Chưa xác định")
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Mô tả -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h3 class="card-title mb-0">
-                        <i class="bi bi-card-text me-2"></i>
-                        Mô tả
-                    </h3>
-                </div>
-                <div class="card-body">
-                    @if (!string.IsNullOrWhiteSpace(Model.Description))
-                    {
-                        <p class="mb-0">
-                            @Model.Description
-                        </p>
-                    }
-                    else
-                    {
-                        <p class="text-muted mb-0">
-                            Chưa có mô tả cho sách này.
-                        </p>
-                    }
-                </div>
-            </div>
+
+    <!-- Danh sách bản sao -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+
+            <h3 class="card-title mb-0">
+                <i class="bi bi-upc-scan me-2"></i>
+                Danh sách bản sao sách
+            </h3>
+
+            <span class="badge bg-primary">
+                @bookCopies.Count bản sao
+            </span>
+
+            <a asp-controller="BookCopy"
+                asp-action="PrintAllBarcodes"
+                asp-route-bookId="@Model.Id"
+                class="btn btn-sm btn-primary"
+                target="_blank"
+                title="In toàn bộ mã vạch của sách">
+
+                <i class="bi bi-printer me-1"></i>
+                In toàn bộ mã vạch
+            </a>
         </div>
-        <!-- Thông tin kho -->
-        <div class="col-lg-4">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h3 class="card-title mb-0">
-                        <i class="bi bi-box-seam me-2"></i>
-                        Thông tin kho
-                    </h3>
-                </div>
-                <div class="card-body">
-                    <!-- Tổng số -->
-                    <div class="text-center mb-4">
-                        <div class="text-muted mb-1">
-                            Tổng số lượng
-                        </div>
-                        <h2 class="mb-0">
-                            @Model.TotalCopies
-                        </h2>
-                        <small class="text-muted">
-                            cuốn sách
-                        </small>
-                    </div>
-                    <hr />
-                    <!-- Có sẵn -->
-                    <div class="text-center mb-4">
-                        <div class="text-muted mb-1">
-                            Số lượng có sẵn
-                        </div>
-                        <h2 class="text-success mb-0">
-                            @Model.AvailableCopies
-                        </h2>
-                        <small class="text-muted">
-                            cuốn sách
-                        </small>
-                    </div>
-                    <hr />
-                    <!-- Đang được mượn -->
-                    <div class="text-center">
-                        <div class="text-muted mb-1">
-                            Đang được mượn
-                        </div>
-                        <h2 class="text-warning mb-0">
-                            @(Model.TotalCopies - Model.AvailableCopies)
-                        </h2>
-                        <small class="text-muted">
-                            cuốn sách
-                        </small>
-                    </div>
-                </div>
-            </div>
-            <!-- Thời gian -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h3 class="card-title mb-0">
-                        <i class="bi bi-clock-history me-2"></i>
-                        Thông tin hệ thống
-                    </h3>
-                </div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <div class="text-muted small">
-                            Ngày tạo
-                        </div>
-                        <div class="fw-semibold">
-                            @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="text-muted small">
-                            Cập nhật lần cuối
-                        </div>
-                        <div class="fw-semibold">
-                            @Model.UpdatedAt.ToString("dd/MM/yyyy HH:mm")
-                        </div>
-                    </div>
-                    <div>
-                        <div class="text-muted small">
-                            Trạng thái
-                        </div>
-                        @if (Model.DeletedAt == null)
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="text-center">
+                            <th style="width: 60px;">STT</th>
+                            <th>Mã vạch (Copy ID)</th>
+                            <th>Ký hiệu xếp giá (Call Number)</th>
+                            <th>Vị trí kệ</th>
+                            <th style="width: 140px;">Trạng thái</th>
+                            <th style="width: 180px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (bookCopies.Any())
                         {
-                            <span class="badge bg-success">
-                                <i class="bi bi-check-circle me-1"></i>
-                                Đang hoạt động
-                            </span>
+                            var stt = 1;
+
+                            foreach (var copy in bookCopies)
+                            {
+                                <tr>
+                                    <td class="text-center">@(stt++)</td>
+
+                                    <td>
+                                        <code class="text-primary fw-semibold">
+                                            @copy.CopyId
+                                        </code>
+                                    </td>
+
+                                    <td>
+                                        <span class="fw-semibold">
+                                            @(string.IsNullOrWhiteSpace(copy.CallNumber)
+                                                ? "Chưa có ký hiệu"
+                                                : copy.CallNumber)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <i class="bi bi-geo-alt text-muted me-1"></i>
+                                        @(string.IsNullOrWhiteSpace(copy.ShelfCode)
+                                            ? "Chưa xếp kệ"
+                                            : copy.ShelfCode)
+                                    </td>
+
+                                    <td class="text-center">
+                                        @switch (copy.Status.ToString().ToUpperInvariant())
+                                        {
+                                            case "AVAILABLE":
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-check-circle me-1"></i>Sẵn sàng
+                                                </span>
+                                                break;
+
+                                            case "BORROWING":
+                                                <span class="badge bg-danger">
+                                                    <i class="bi bi-book me-1"></i>Đang mượn
+                                                </span>
+                                                break;
+
+                                            case "LOST":
+                                                <span class="badge bg-dark">
+                                                    <i class="bi bi-exclamation-circle me-1"></i>Đã mất
+                                                </span>
+                                                break;
+
+                                            case "DAMAGED":
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-tools me-1"></i>Hư hỏng
+                                                </span>
+                                                break;
+
+                                            default:
+                                                <span class="badge bg-secondary">
+                                                    @copy.Status
+                                                </span>
+                                                break;
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                            <a asp-controller="BookCopy"
+                                               asp-action="PrintBarcode"
+                                               asp-route-id="@copy.Id"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="In mã vạch">
+                                                <i class="bi bi-upc"></i>
+                                                In mã vạch
+                                            </a>
+
+                                            <a asp-controller="BookCopy"
+                                               asp-action="Edit"
+                                               asp-route-id="@copy.Id"
+                                               class="btn btn-sm btn-outline-warning"
+                                               title="Sửa vị trí và thông tin bản sao">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
                         }
                         else
                         {
-                            <span class="badge bg-danger">
-                                <i class="bi bi-trash me-1"></i>
-                                Đã xóa
-                            </span>
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <i class="bi bi-inbox fs-2 d-block text-muted mb-2"></i>
+                                    <div class="fw-semibold">Chưa có bản sao sách</div>
+                                    <small class="text-muted">
+                                        Hãy kiểm tra chức năng tạo bản sao khi thêm đầu sách.
+                                    </small>
+                                </td>
+                            </tr>
                         }
-                    </div>
-                </div>
+                    </tbody>
+                </table>
             </div>
-        </div>
-    </div>
-    <!-- Nút thao tác -->
-    <div class="card">
-        <div class="card-body">
-            <a asp-action="Edit"
-               asp-route-id="@Model.Id"
-               class="btn btn-primary">
-                <i class="bi bi-pencil me-1"></i>
-                Chỉnh sửa
-            </a>
-            <a asp-action="Delete"
-               asp-route-id="@Model.Id"
-               class="btn btn-danger ms-2">
-                <i class="bi bi-trash me-1"></i>
-                Xóa sách
-            </a>
-            <a asp-action="Index"
-               class="btn btn-secondary ms-2">
-                <i class="bi bi-arrow-left me-1"></i>
-                Danh sách sách
-            </a>
         </div>
     </div>
 </div>

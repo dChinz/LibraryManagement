@@ -1,0 +1,252 @@
+﻿@model Library.Models.BookCopy
+
+@{
+    ViewData["Title"] = "In mã vạch";
+
+    var book = Model.Book;
+    var bookTitle = book?.Title ?? "Chưa xác định";
+    var isbn = book?.Isbn ?? "";
+}
+
+<div class="container-fluid barcode-page">
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <div>
+            <h1 class="mb-1">In mã vạch bản sao</h1>
+            <p class="text-muted mb-0">
+                Xem trước tem mã vạch trước khi in
+            </p>
+        </div>
+
+        <a asp-controller="Book"
+           asp-action="Details"
+           asp-route-id="@Model.BookId"
+           class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card mb-4 no-print">
+        <div class="card-header">
+            <h3 class="card-title mb-0">
+                <i class="bi bi-info-circle me-2"></i>Thông tin bản sao
+            </h3>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="text-muted small">Tên sách</div>
+                    <div class="fw-semibold">@bookTitle</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="text-muted small">ISBN</div>
+                    <div>@(string.IsNullOrWhiteSpace(isbn) ? "Chưa cập nhật" : isbn)</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="text-muted small">Mã vạch bản sao</div>
+                    <div class="fw-semibold text-primary">@Model.CopyId</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="text-muted small">Ký hiệu xếp giá</div>
+                    <div>@(Model.CallNumber ?? "Chưa cập nhật")</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="text-muted small">Vị trí kệ</div>
+                    <div>@(Model.ShelfCode ?? "Chưa cập nhật")</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="text-muted small">Trạng thái</div>
+                    <div>@Model.Status</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header no-print">
+            <h3 class="card-title mb-0">
+                <i class="bi bi-upc-scan me-2"></i>Xem trước tem
+            </h3>
+        </div>
+
+        <div class="card-body">
+            <div id="printArea">
+                <div class="barcode-label">
+                    <div class="barcode-book-title">@bookTitle</div>
+
+                    <svg id="barcodeSvg"
+                         class="barcode-svg"
+                         role="img"
+                         aria-label="Mã vạch của bản sao sách">
+                    </svg>
+
+                    <div class="barcode-copy-id">@Model.CopyId</div>
+
+                    <div class="barcode-info">
+                        <div>
+                            <strong>Xếp giá:</strong><br />
+                            @(Model.CallNumber ?? "Chưa cập nhật")
+                        </div>
+
+                        <div>
+                            <strong>Vị trí:</strong><br />
+                            @(Model.ShelfCode ?? "Chưa cập nhật")
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="barcode-actions mt-3 no-print">
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i> In mã vạch
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .barcode-page {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .barcode-label {
+        width: 360px;
+        min-height: 190px;
+        margin: 20px auto;
+        padding: 16px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #fff;
+        color: #212529;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        page-break-inside: avoid;
+    }
+
+    .barcode-book-title {
+        width: 100%;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .barcode-svg {
+        max-width: 100%;
+        height: 65px;
+    }
+
+    .barcode-copy-id {
+        font-family: monospace;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-top: 5px;
+    }
+
+    .barcode-info {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 8px;
+        font-size: 11px;
+        text-align: left;
+    }
+
+    .barcode-info > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .barcode-actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    @@media print {
+        @@page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        body {
+            background: #fff !important;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        #printArea,
+        #printArea * {
+            visibility: visible !important;
+        }
+
+        #printArea {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        .barcode-label {
+            width: 80mm;
+            min-height: 40mm;
+            margin: 0;
+            padding: 4mm;
+            border: 1px solid #999;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .barcode-actions,
+        .no-print {
+            display: none !important;
+        }
+
+        .barcode-svg {
+            height: 17mm;
+        }
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const barcodeValue = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CopyId));
+
+        if (typeof JsBarcode === "undefined") {
+            document.getElementById("barcodeSvg").outerHTML =
+                '<p class="text-danger">Không tải được thư viện tạo mã vạch. Vui lòng kiểm tra kết nối mạng.</p>';
+            return;
+        }
+
+        try {
+            JsBarcode("#barcodeSvg", barcodeValue, {
+                format: "CODE128",
+                lineColor: "#000000",
+                width: 2,
+                height: 55,
+                displayValue: false,
+                margin: 5
+            });
+        } catch (error) {
+            document.getElementById("barcodeSvg").outerHTML =
+                '<p class="text-danger">Không thể tạo mã vạch cho mã bản sao này.</p>';
+        }
+    });
+</script>

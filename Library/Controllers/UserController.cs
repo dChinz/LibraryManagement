@@ -1,10 +1,11 @@
 
+using Library.Data;
+using Library.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Library.Models;
-using Library.Data;
-using BCrypt.Net;
 
+namespace Library.Controllers
+{
 public class UserController : Controller
 {
     private readonly LibraryContext _context;
@@ -15,7 +16,7 @@ public class UserController : Controller
     }
 
     // GET: USERS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.Users.ToListAsync());
     }
@@ -182,4 +183,5 @@ public class UserController : Controller
     {
         return _context.Users.Any(e => e.Id == id);
     }
+}
 }

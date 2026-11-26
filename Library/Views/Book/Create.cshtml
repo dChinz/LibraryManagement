@@ -50,7 +50,9 @@
                             </label>
                             <input asp-for="Isbn" class="form-control" placeholder="Ví dụ: 978-0132350884" />
                             <span asp-validation-for="Isbn" class="text-danger"></span>
-                            <div class="form-text">Nhập mã ISBN của sách</div>
+                            <div class="form-text">
+                                Mỗi sách phải có mã ISBN duy nhất trong hệ thống.
+                            </div>
                         </div>
 
                         <div class="mb-4">
@@ -137,14 +139,6 @@
                             </label>
                             <input asp-for="TotalCopies" class="form-control" placeholder="Ví dụ: 100" />
                             <span asp-validation-for="TotalCopies" class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="AvailableCopies" class="form-label">
-                                Số lượng có sẵn <span class="text-danger">*</span>
-                            </label>
-                            <input asp-for="AvailableCopies" class="form-control" placeholder="Ví dụ: 100" />
-                            <span asp-validation-for="AvailableCopies" class="text-danger"></span>
                         </div>
                     </div>
                 </div>

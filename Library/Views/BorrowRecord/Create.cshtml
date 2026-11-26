@@ -19,137 +19,158 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-lg-8">
+    <div class="row g-4">
+
+        <div class="col-lg-4">
+
             <div class="card mb-4">
                 <div class="card-header">
                     <h3 class="card-title mb-0">
-                        <i class="bi bi-journal-plus me-2"></i>
-                        Thông tin mượn sách
+                        <i class="bi bi-person-vcard me-2"></i>
+                        Thông tin Độc giả
                     </h3>
                 </div>
 
-                <form asp-action="Create" method="post">
-                    @Html.AntiForgeryToken()
+                <div class="card-body">
 
-                    <div class="card-body">
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="MemberId" class="form-label">
+                            Độc giả <span class="text-danger">*</span>
+                        </label>
 
-                        <div class="mb-4">
-                            <label asp-for="MemberId" class="form-label">
-                                Độc giả <span class="text-danger">*</span>
-                            </label>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
 
-                            <div class="input-group mb-2">
-                                <span class="input-group-text">
-                                    <i class="bi bi-search"></i>
-                                </span>
-
-                                <input type="text"
-                                       id="memberSearch"
-                                       class="form-control"
-                                       placeholder="Tìm kiếm theo mã hoặc tên độc giả..." />
-                            </div>
-
-                            <select asp-for="MemberId"
-                                    id="memberSelect"
-                                    class="form-select"
-                                    size="5">
-
-                                @foreach (var member in ViewBag.Members)
-                                {
-                                    <option value="@member.Id"
-                                            data-code="@member.MemberCode"
-                                            data-name="@member.FullName"
-                                            data-email="@member.Email"
-                                            data-phone="@member.Phone"
-                                            data-address="@member.Address"
-                                            data-status="@member.Status">
-                                        @member.MemberCode - @member.FullName
-                                    </option>
-                                }
-
-                            </select>
-
-                            <span asp-validation-for="MemberId" class="text-danger"></span>
-
-                            <div class="form-text">
-                                Nhập tên hoặc mã độc giả để tìm kiếm, sau đó chọn độc giả trong danh sách.
-                            </div>
-                            <div id="memberInfo"
-                                 class="card border-primary mt-3"
-                                 style="display: none;">
-
-                                <div class="card-header bg-primary text-white">
-                                    <i class="bi bi-person-vcard me-1"></i>
-                                    Thông tin độc giả
-                                </div>
-
-                                <div class="card-body">
-                                    <div class="row g-3">
-
-                                        <div class="col-md-6">
-                                            <div class="text-muted small">
-                                                Mã độc giả
-                                            </div>
-                                            <div id="memberCode" class="fw-semibold">
-                                                -
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="text-muted small">
-                                                Họ và tên
-                                            </div>
-                                            <div id="memberName" class="fw-semibold">
-                                                -
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="text-muted small">
-                                                Email
-                                            </div>
-                                            <div id="memberEmail">
-                                                -
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="text-muted small">
-                                                Số điện thoại
-                                            </div>
-                                            <div id="memberPhone">
-                                                -
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-12">
-                                            <div class="text-muted small">
-                                                Địa chỉ
-                                            </div>
-                                            <div id="memberAddress">
-                                                -
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-12">
-                                            <div class="text-muted small">
-                                                Trạng thái
-                                            </div>
-                                            <span id="memberStatus" class="badge text-bg-secondary">
-                                                -
-                                            </span>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
+                            <input type="text"
+                                   id="memberSearch"
+                                   class="form-control"
+                                   placeholder="Tìm kiếm theo mã hoặc tên độc giả..." />
                         </div>
 
-                        <div class="mb-4">
+                        <select asp-for="MemberId"
+                                id="memberSelect"
+                                class="form-select"
+                                size="5">
+
+                            <option value="">-- Chọn độc giả --</option>
+
+                            @foreach (var member in ViewBag.Members)
+                            {
+                                <option value="@member.Id"
+                                        data-code="@member.MemberCode"
+                                        data-name="@member.FullName"
+                                        data-email="@member.Email"
+                                        data-phone="@member.Phone"
+                                        data-address="@member.Address"
+                                        data-status="@member.Status"
+                                        data-borrowing-count="@member.BorrowingCount"
+                                        data-overdue-count="@member.OverdueCount">
+                                    @member.MemberCode - @member.FullName
+                                </option>
+                            }
+
+                        </select>
+
+                        <span asp-validation-for="MemberId"
+                              class="text-danger"></span>
+                        <span id="memberError" class="text-danger"></span>
+
+                        <div class="form-text">
+                            Nhập tên hoặc mã độc giả để tìm kiếm.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="memberInfo"
+                 class="card border-primary mb-4"
+                 style="display: none;">
+
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-shield-check me-2"></i>
+                        Kiểm tra tài khoản
+                    </h3>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-12">
+                            <div class="text-muted small">Mã độc giả</div>
+                            <div id="memberCode" class="fw-semibold">-</div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="text-muted small">Họ và tên</div>
+                            <div id="memberName" class="fw-semibold">-</div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="text-muted small">Email</div>
+                            <div id="memberEmail">-</div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="text-muted small">Số điện thoại</div>
+                            <div id="memberPhone">-</div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="text-muted small">Địa chỉ</div>
+                            <div id="memberAddress">-</div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="text-muted small">Đang mượn</div>
+                            <div id="memberBorrowingCount" class="fw-semibold">0 lượt</div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="text-muted small">Sách quá hạn</div>
+                            <div id="memberOverdueCount" class="fw-semibold">0 lượt</div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="text-muted small">Trạng thái tài khoản</div>
+                            <span id="memberStatus"
+                                  class="badge text-bg-secondary">-</span>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-8">
+
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="selectedMemberId" id="memberIdInput" />
+
+                <div class="card mb-4">
+
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="bi bi-cart3 me-2"></i>
+                            Danh sách các cuốn sách muốn mượn
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3"
+                             role="alert"></div>
+
+                        <div class="mb-3">
                             <label class="form-label">
-                                Sách <span class="text-danger">*</span>
+                                Tìm kiếm sách<span class="text-danger">*</span>
                             </label>
 
                             <div class="input-group mb-2">
@@ -168,85 +189,89 @@
                                     class="form-select"
                                     multiple
                                     size="7">
+
                                 @foreach (var book in ViewBag.Books)
                                 {
-                                    <option value="@book.Id">
+                                    <option value="@book.Id"
+                                            data-copy-id="@book.AvailableCopyId">
                                         @book.DisplayName
                                     </option>
                                 }
+
                             </select>
 
-                            <span class="text-danger" id="bookError"></span>
+                            <span class="text-danger"
+                                  id="bookError"></span>
 
-                            <div class="form-text mb-3">
+                            <div class="form-text">
                                 Click vào sách để chọn hoặc bỏ chọn. Sách đã chọn sẽ được đưa lên đầu danh sách.
-                            </div>
-
-                            <!-- Danh sách sách đã chọn -->
-                            <div id="selectedBooksBox" class="card border-primary mb-3">
-                                <div class="card-header d-flex justify-content-between align-items-center">
-                                    <h6 class="mb-0">
-                                        <i class="bi bi-book-half me-2"></i>
-                                        Sách đã chọn
-                                    </h6>
-
-                                    <span id="selectedBooksCount" class="badge text-bg-primary">
-                                        0 cuốn
-                                    </span>
-                                </div>
-
-                                <div class="card-body p-0">
-                                    <div id="selectedBooksEmpty" class="text-center text-muted py-4">
-                                        <i class="bi bi-journal-plus fs-3 d-block mb-2"></i>
-                                        Chưa chọn sách nào.
-                                    </div>
-
-                                    <div id="selectedBooksList" class="list-group list-group-flush">
-                                    </div>
-                                </div>
                             </div>
                         </div>
 
-                        <div class="mb-4">
+                        @* GIỎ HÀNG SÁCH ĐÃ CHỌN *@
+
+                        <div id="selectedBooksBox"
+                             class="card border-primary">
+
+                            <div class="card-header d-flex justify-content-between align-items-center">
+
+                                <h6 class="mb-0">
+                                    <i class="bi bi-book-half me-2"></i>
+                                    Giỏ sách muốn mượn
+                                </h6>
+
+                                <span id="selectedBooksCount"
+                                      class="badge text-bg-primary">
+                                    0 cuốn
+                                </span>
+
+                            </div>
+
+                            <div class="card-body p-0">
+
+                                <div id="selectedBooksEmpty"
+                                     class="text-center text-muted py-4">
+
+                                    <i class="bi bi-cart-plus fs-3 d-block mb-2"></i>
+                                    Chưa chọn sách nào.
+
+                                </div>
+
+                                <div id="selectedBooksList"
+                                     class="list-group list-group-flush">
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                @* THIẾT LẬP THỜI HẠN *@
+
+                <div class="card mb-4">
+
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="bi bi-calendar-check me-2"></i>
+                            Thiết lập thời hạn
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="mb-3">
                             <label asp-for="DueDate" class="form-label">
                                 Hạn trả <span class="text-danger">*</span>
                             </label>
 
                             <input asp-for="DueDate"
-                                   type="date"
-                                   class="form-control" />
+                               type="date"
+                               class="form-control"
+                               value="@DateTime.Today.AddDays(14).ToString("yyyy-MM-dd")" readonly />
 
-                            <span asp-validation-for="DueDate" class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-4">
-                            <label asp-for="ReturnDate" class="form-label">
-                                Ngày trả
-                            </label>
-
-                            <input asp-for="ReturnDate"
-                                   type="date"
-                                   class="form-control" />
-
-                            <span asp-validation-for="ReturnDate" class="text-danger"></span>
-
-                            <div class="form-text">
-                                Để trống nếu sách chưa được trả.
-                            </div>
-                        </div>
-
-                        <div class="mb-4">
-                            <label asp-for="Status" class="form-label">
-                                Trạng thái <span class="text-danger">*</span>
-                            </label>
-
-                            <select asp-for="Status" class="form-select">
-                                <option value="BORROWING">Đang mượn</option>
-                                <option value="RETURNED">Đã trả</option>
-                                <option value="OVERDUE">Quá hạn</option>
-                            </select>
-
-                            <span asp-validation-for="Status" class="text-danger"></span>
+                            <span asp-validation-for="DueDate"
+                                  class="text-danger"></span>
                         </div>
 
                         <div class="mb-2">
@@ -256,91 +281,36 @@
 
                             <textarea asp-for="Note"
                                       class="form-control"
-                                      rows="4"
+                                      rows="3"
                                       placeholder="Nhập ghi chú nếu có..."></textarea>
 
-                            <span asp-validation-for="Note" class="text-danger"></span>
+                            <span asp-validation-for="Note"
+                                  class="text-danger"></span>
                         </div>
+
                     </div>
 
-                    <div class="card-footer">
-                        <button type="submit" class="btn btn-primary">
+                    <div class="card-footer d-flex justify-content-end">
+
+                        <a asp-action="Index"
+                           class="btn btn-secondary me-2">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Hủy
+                        </a>
+
+                        <button type="submit" id="saveBorrowButton" class="btn btn-primary">
                             <i class="bi bi-check-lg me-1"></i>
                             Lưu lượt mượn
                         </button>
 
-                        <a asp-action="Index" class="btn btn-secondary ms-2">
-                            <i class="bi bi-x-circle me-1"></i>
-                            Hủy
-                        </a>
                     </div>
-                </form>
-            </div>
+
+                </div>
+
+            </form>
+
         </div>
 
-        <div class="col-lg-4">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h3 class="card-title mb-0">
-                        <i class="bi bi-info-circle me-2"></i>
-                        Thông tin
-                    </h3>
-                </div>
-
-                <div class="card-body">
-                    <div class="mb-4">
-                        <div class="text-muted small mb-1">
-                            Ngày tạo
-                        </div>
-
-                        <span class="badge text-bg-success">
-                            Tự động
-                        </span>
-                    </div>
-
-                    <div class="mb-4">
-                        <div class="text-muted small mb-1">
-                            Ngày cập nhật
-                        </div>
-
-                        <span class="badge text-bg-primary">
-                            Tự động
-                        </span>
-                    </div>
-
-                    <div>
-                        <div class="text-muted small mb-1">
-                            Ngày trả
-                        </div>
-
-                        <span class="text-muted">
-                            Để trống nếu chưa trả sách
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card border-warning">
-                <div class="card-header">
-                    <h3 class="card-title mb-0">
-                        <i class="bi bi-exclamation-triangle me-2"></i>
-                        Lưu ý
-                    </h3>
-                </div>
-
-                <div class="card-body">
-                    <p class="mb-2">
-                        <i class="bi bi-check2 me-1"></i>
-                        Kiểm tra độc giả và sách trước khi tạo lượt mượn.
-                    </p>
-
-                    <p class="mb-0">
-                        <i class="bi bi-calendar-check me-1"></i>
-                        Hạn trả phải sau ngày mượn.
-                    </p>
-                </div>
-            </div>
-        </div>
     </div>
 </div>
 @section Scripts {
@@ -375,14 +345,21 @@
         const memberPhone = document.getElementById("memberPhone");
         const memberAddress = document.getElementById("memberAddress");
         const memberStatus = document.getElementById("memberStatus");
-
+        const memberBorrowingCount = document.getElementById("memberBorrowingCount");
+        const memberOverdueCount = document.getElementById("memberOverdueCount");
+        const memberError = document.getElementById("memberError");
+        const saveBorrowButton = document.getElementById("saveBorrowButton");
 
         memberSelect.addEventListener("change", function () {
 
             const selectedOption = this.options[this.selectedIndex];
+            document.getElementById("memberIdInput").value =
+                selectedOption?.value || "";
 
             if (!selectedOption || !selectedOption.value) {
                 memberInfo.style.display = "none";
+                memberError.textContent = "";
+                saveBorrowButton.disabled = false;
                 return;
             }
 
@@ -401,23 +378,27 @@
             memberAddress.textContent =
                 selectedOption.dataset.address || "-";
 
-            const status = selectedOption.dataset.status || "";
+            const borrowingCount = Number(selectedOption.dataset.borrowingCount || 0);
+            const overdueCount = Number(selectedOption.dataset.overdueCount || 0);
+            const hasOverdueBooks = overdueCount > 0;
+            saveBorrowButton.disabled = hasOverdueBooks;
 
-            memberStatus.textContent = status;
+            memberBorrowingCount.textContent = `${borrowingCount} lượt`;
+            memberOverdueCount.textContent = `${overdueCount} lượt`;
+            memberOverdueCount.className = hasOverdueBooks
+                ? "fw-semibold text-danger"
+                : "fw-semibold text-success";
 
-            // Đổi màu trạng thái
             memberStatus.className = "badge";
-
-            if (status === "ACTIVE") {
-                memberStatus.classList.add("text-bg-success");
-                memberStatus.textContent = "Đang hoạt động";
-            }
-            else if (status === "EXPIRED") {
+            if (hasOverdueBooks) {
                 memberStatus.classList.add("text-bg-danger");
-                memberStatus.textContent = "Hết hạn";
-            }
-            else {
-                memberStatus.classList.add("text-bg-secondary");
+                memberStatus.textContent = "Không thể mượn - có sách quá hạn";
+                memberError.textContent =
+                    "Độc giả có sách quá hạn, không thể tạo phiếu mượn mới.";
+            } else {
+                memberStatus.classList.add("text-bg-success");
+                memberStatus.textContent = "Đủ điều kiện mượn";
+                memberError.textContent = "";
             }
 
             memberInfo.style.display = "block";
@@ -460,11 +441,19 @@
                 const icon = document.createElement("i");
                 icon.className = "bi bi-book text-primary";
 
-                const title = document.createElement("span");
+                const bookInfo = document.createElement("div");
+
+               const title = document.createElement("span");
                 title.className = "fw-medium";
                 title.textContent = option.textContent.trim();
 
-                info.append(number, icon, title);
+                const copyId = document.createElement("span");
+                copyId.className = "text-muted small ms-2";
+                copyId.textContent = "Mã bản sao: " +
+                    (option.dataset.copyId || "Không có bản sao");
+
+                // Thứ tự: STT → Icon → Tên sách → Mã bản sao
+                info.append(number, icon, title, copyId);
 
                 const removeButton = document.createElement("button");
                 removeButton.type = "button";
@@ -534,20 +523,44 @@
         // Khởi tạo danh sách nếu đã có sách được chọn
         renderSelectedBooks();
 
-                document.querySelector("form").addEventListener("submit", function (event) {
+        document.querySelector("form").addEventListener("submit", function (event) {
+            const memberId = memberSelect.value || "";
+            document.getElementById("memberIdInput").value = memberId;
+
+            let hasError = false;
+
+            if (memberId === "") {
+                memberError.textContent = "Vui lòng chọn độc giả.";
+                memberSelect.focus();
+                hasError = true;
+            } else {
+                const selectedMember = memberSelect.selectedOptions[0];
+                const overdueCount = Number(selectedMember.dataset.overdueCount || 0);
+
+                if (overdueCount > 0) {
+                    memberError.textContent =
+                        "Độc giả có sách quá hạn, không thể tạo phiếu mượn mới.";
+                    memberSelect.focus();
+                    hasError = true;
+                } else {
+                    memberError.textContent = "";
+                }
+            }
+
             const selectedBooks = Array.from(bookSelect.selectedOptions);
 
             if (selectedBooks.length === 0) {
-                event.preventDefault();
-
                 document.getElementById("bookError").textContent =
                     "Vui lòng chọn ít nhất một cuốn sách.";
-
                 bookSelect.focus();
-                return;
+                hasError = true;
+            } else {
+                document.getElementById("bookError").textContent = "";
             }
 
-            document.getElementById("bookError").textContent = "";
+            if (hasError) {
+                event.preventDefault();
+            }
         });
     </script>
 }

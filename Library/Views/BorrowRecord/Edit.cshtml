@@ -73,7 +73,7 @@
                         </div>
 
                         <div class="mb-4">
-                            <label asp-for="BookId" class="form-label">
+                            @* <label asp-for="BookId" class="form-label"> *@
                                 Sách <span class="text-danger">*</span>
                             </label>
 
@@ -88,15 +88,15 @@
                                        placeholder="Tìm kiếm theo ISBN hoặc tên sách..." />
                             </div>
 
-                            <select asp-for="BookId"
+                            @* <select asp-for="BookId"
                                     id="bookSelect"
                                     class="form-select"
                                     asp-items="ViewBag.BookId"
                                     size="7">
-                            </select>
+                            </select> *@
 
-                            <span asp-validation-for="BookId"
-                                  class="text-danger"></span>
+                            @* <span asp-validation-for="BookId"
+                                  class="text-danger"></span> *@
 
                             <div class="form-text">
                                 Chọn sách cần cập nhật cho lượt mượn này.

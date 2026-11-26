@@ -42,12 +42,41 @@
                             <span asp-validation-for="Name" class="text-danger"></span>
                             <div class="form-text">Nhập tên danh mục sách.</div>
                         </div>
-                        <!-- Description -->
-                        <div class="mb-3">
-                            <label asp-for="Description" class="form-label">Mô tả</label>
-                            <textarea asp-for="Description" class="form-control" rows="5" placeholder="Nhập mô tả cho danh mục..."></textarea>
-                            <span asp-validation-for="Description" class="text-danger"></span>
-                            <div class="form-text">Mô tả ngắn gọn về danh mục sách.</div>
+                        <!-- Mã DDC -->
+                        <div class="mb-4">
+                            <label asp-for="DDCCode" class="form-label">
+                                Mã phân loại DDC
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input asp-for="DDCCode"
+                                   class="form-control"
+                                   placeholder="Ví dụ: 004" />
+
+                            <span asp-validation-for="DDCCode" class="text-danger"></span>
+                            <div class="form-text">
+                                Nhập mã phân loại sách theo chuẩn DDC.
+                            </div>
+                        </div>
+
+                        <!-- Danh mục cha -->
+                        <div class="mb-4">
+                            <label asp-for="ParentCode" class="form-label">
+                                Danh mục cha
+                            </label>
+
+                            <select asp-for="ParentCode"
+                                    asp-items="ViewBag.ParentCategories"
+                                    class="form-select">
+                                <option value="">-- Danh mục gốc --</option>
+                            </select>
+
+                            <span asp-validation-for="ParentCode" class="text-danger"></span>
+
+                            <div class="form-text">
+                                Chọn danh mục cha nếu danh mục này thuộc một nhóm có sẵn.
+                                Để trống nếu muốn tạo danh mục gốc.
+                            </div>
                         </div>
                     </div>
                     <!-- Card Footer -->

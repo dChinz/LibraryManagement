@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Routing;
-
-namespace Library.Models
+﻿namespace Library.Models
 {
     public class PaginationViewModel
     {

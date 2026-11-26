@@ -1,6 +1,8 @@
 @model IEnumerable<Library.Models.Member>
 @{
     ViewData["Title"] = "Quản lý độc giả";
+
+    var totalItems = ViewBag.Pagination.TotalItems;
 }
 <div class="container-fluid">
     <!-- Page Header -->
@@ -27,9 +29,6 @@
                     <i class="bi bi-people me-2"></i>
                     Danh sách độc giả
                 </h3>
-                <span class="badge text-bg-primary">
-                    @Model.Count() độc giả
-                </span>
             </div>
         </div>
         <!-- Search -->
@@ -54,37 +53,28 @@
                    id="memberTable">
                 <thead class="table-light">
                     <tr>
-                        <th style="width: 60px;">
-                            #
+                        <th>
+                            STT
                         </th>
-                        <th style="min-width: 200px;">
-                            @Html.DisplayNameFor(model => model.FullName)
-                        </th>
-                        <th style="width: 150px;">
+                        <th>
                             @Html.DisplayNameFor(model => model.MemberCode)
                         </th>
-                        <th style="min-width: 220px;">
-                            @Html.DisplayNameFor(model => model.Email)
+                        <th>
+                            Họ và tên & Email
                         </th>
-                        <th style="width: 150px;">
-                            @Html.DisplayNameFor(model => model.Phone)
-                        </th>
-                        @* <th style="min-width: 220px;">
-                            @Html.DisplayNameFor(model => model.Address)
+                        @* <th>
+                            Nhóm / Khoa
                         </th> *@
-                        <th style="width: 130px;">
-                            @Html.DisplayNameFor(model => model.JoinDate)
+                        <th>
+                            Số sách đang mượn
                         </th>
-                        <th style="width: 130px;">
-                            @Html.DisplayNameFor(model => model.ExpiryDate)
-                        </th>
-                        <th style="width: 140px;">
+                        <th>
                             @Html.DisplayNameFor(model => model.Status)
                         </th>
-                        <th style="width: 130px;">
+                        <th>
                             @Html.DisplayNameFor(model => model.LostBookCount)
                         </th>
-                        <th style="width: 130px;">
+                        <th>
                             Thao tác
                         </th>
                     </tr>
@@ -95,82 +85,52 @@
                         @foreach (var item in Model)
                         {
                             <tr>
-                                <!-- ID -->
+                                 @* ID  *@
                                 <td class="fw-semibold">
                                     @item.Id
                                 </td>
-                                <!-- Họ tên -->
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="member-icon me-2">
-                                            <i class="bi bi-person"></i>
-                                        </div>
-                                        <span class="fw-semibold member-name"
-                                              title="@item.FullName">
-                                            @item.FullName
-                                        </span>
-                                    </div>
-                                </td>
-                                <!-- Mã độc giả -->
+                                 @* Mã độc giả *@
                                 <td>
                                     <span class="badge text-bg-secondary">
                                         @item.MemberCode
                                     </span>
                                 </td>
-                                <!-- Email -->
+                                 @* Họ tên & Email  *@
                                 <td>
-                                    @if (!string.IsNullOrWhiteSpace(item.Email))
-                                    {
-                                        <span title="@item.Email">
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-semibold member-name"
+                                              title="@item.FullName">
+                                            @item.FullName
+                                        </span>
+                                        <span class="member-name" >
                                             @item.Email
                                         </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">
-                                            Chưa cập nhật
-                                        </span>
-                                    }
+                                    </div>
                                 </td>
-                                <!-- Số điện thoại -->
-                                <td>
-                                    @if (!string.IsNullOrWhiteSpace(item.Phone))
-                                    {
-                                        <span>
-                                            <i class="bi bi-telephone me-1"></i>
-                                            @item.Phone
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">
-                                            Chưa cập nhật
-                                        </span>
-                                    }
-                                </td>
-                                <!-- Địa chỉ -->
+
                                 @* <td>
-                                    @if (!string.IsNullOrWhiteSpace(item.Address))
-                                    {
-                                        <span class="address-column"
-                                              title="@item.Address">
-                                            @item.Address
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">
-                                            Chưa cập nhật
-                                        </span>
-                                    }
+                                    
                                 </td> *@
-                                <!-- Ngày gia nhập -->
+                                <!-- Số sách đang mượn -->
                                 <td>
-                                    @item.JoinDate.ToString("dd/MM/yyyy")
-                                </td>
-                                <!-- Ngày hết hạn -->
-                                <td>
-                                    @item.ExpiryDate.ToString("dd/MM/yyyy")
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>@item.BorrowingCount sách</strong>
+
+                                            @if (item.OverdueCount > 0)
+                                            {
+                                                <span class="text-danger">
+                                                    (@item.OverdueCount quá hạn)
+                                                </span>
+                                            }
+                                        </div>
+
+                                        <a asp-controller="BorrowRecord" asp-action="Index" asp-route-memberId="@item.Id"
+                                           class="text-primary text-decoration-none">
+                                            Chi tiết
+                                            <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                        </a>
+                                    </div>
                                 </td>
                                 <!-- Trạng thái -->
                                 <td>
@@ -255,7 +215,7 @@
         <!-- Footer -->
         <div class="card-footer text-muted">
             Tổng số:
-            <strong>@Model.Count()</strong>
+            <strong>@totalItems</strong>
             độc giả
         </div>
             @await Html.PartialAsync(

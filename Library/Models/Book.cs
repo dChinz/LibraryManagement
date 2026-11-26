@@ -1,20 +1,20 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Http;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Library.Models
 {
+    [Index(nameof(Isbn), IsUnique = true)]
     public class Book
     {
         public Book()
         {
-            BorrowRecords = new HashSet<BorrowRecord>();
+            BookCopies = new HashSet<BookCopy>();
         }
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Mã sách không được để trống")]
-        [Display(Name = "Mã sách")]
+        [Required(ErrorMessage = "Mã ISBN không được để trống")]
+        [Display(Name = "Mã định danh")]
         public string Isbn { get; set; }
 
         [Required(ErrorMessage = "Tên sách không được để trống")]
@@ -33,7 +33,7 @@ namespace Library.Models
         public int? PublishYear { get; set; }
 
         [Required(ErrorMessage = "Vui lòng chọn thể loại")]
-        [Display(Name = "Thể loại")]
+        [Display(Name = "Danh mục")]
         public int? CategoryId { get; set; }
 
         [Required(ErrorMessage = "Yêu cầu nhập tổng số sách")]
@@ -44,7 +44,7 @@ namespace Library.Models
         [Unicode(true)]
         public string? Description { get; set; }
 
-        [Display(Name = "Ảnh")]
+        [Display(Name = "Ảnh bìa")]
         public string? CoverImagePath { get; set; }
 
         [NotMapped]
@@ -55,6 +55,6 @@ namespace Library.Models
         public DateTime UpdatedAt { get; set; }
 
         public virtual Category? Category { get; set; }
-        public virtual ICollection<BorrowRecord> BorrowRecords { get; set; }
+        public virtual ICollection<BookCopy> BookCopies { get; set; }
     }
 }

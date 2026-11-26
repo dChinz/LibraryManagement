@@ -67,7 +67,7 @@
                 Danh sách khoản phạt
             </h3>
 
-            <a asp-controller="FinePerDays"
+            <a asp-controller="FinePerDay"
                asp-action="Index"
                class="btn btn-outline-primary">
                 <i class="bi bi-gear me-1"></i>
@@ -135,12 +135,12 @@
                                         #@item.BorrowRecordId
                                     </span>
 
-                                    @if (item.BorrowRecord?.Book != null)
+                                    @* @if (item.BorrowRecord?.Book != null)
                                     {
                                         <div class="text-muted small mt-1">
                                             @item.BorrowRecord.Book.Title
                                         </div>
-                                    }
+                                    } *@
                                 </td>
 
                                 <!-- AMOUNT -->

@@ -1,85 +1,153 @@
 ﻿@model Library.Models.Category
 
 @{
-    ViewData["Title"] = "Xóa thể loại";
+    ViewData["Title"] = "Xóa danh mục";
 }
 
 <div class="container-fluid">
-    <div class="mb-4">
-        <h1 class="mb-1">Xóa thể loại</h1>
-        <p class="text-muted mb-0">Xác nhận xóa thể loại khỏi hệ thống</p>
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Xóa danh mục</h1>
+            <p class="text-muted mb-0">
+                Xác nhận xóa danh mục khỏi hệ thống thư viện
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Quay lại
+        </a>
     </div>
 
-    <div class="card border-danger">
-        <div class="card-header">
-            <h3 class="card-title text-danger">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                Xác nhận xóa
-            </h3>
-        </div>
+    <div class="row">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card border-danger">
+                <!-- Card Header -->
+                <div class="card-header">
+                    <h3 class="card-title text-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Xác nhận xóa danh mục
+                    </h3>
+                </div>
 
-        <div class="card-body">
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Bạn có chắc chắn muốn xóa danh mục này không?</strong>
+                        <div class="mt-1">
+                            Hãy kiểm tra thông tin bên dưới trước khi xác nhận.
+                        </div>
+                    </div>
 
-            <div class="alert alert-warning">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                Bạn có chắc chắn muốn xóa thể loại này không?
-            </div>
+                    <!-- ID -->
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">ID danh mục</div>
+                        <div class="col-md-8">@Model.Id</div>
+                    </div>
 
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Mã thể loại</div>
-                <div class="col-md-9">@Model.Id</div>
-            </div>
+                    <hr />
 
-            <hr />
+                    <!-- Name -->
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Tên danh mục</div>
+                        <div class="col-md-8">@Model.Name</div>
+                    </div>
 
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Tên thể loại</div>
-                <div class="col-md-9">@Model.Name</div>
-            </div>
+                    <hr />
 
-            <hr />
+                    <!-- DDC Code -->
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Mã phân loại DDC</div>
+                        <div class="col-md-8">
+                            <span class="badge bg-primary">
+                                @Model.DDCCode
+                            </span>
+                        </div>
+                    </div>
 
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Mô tả</div>
-                <div class="col-md-9">
-                    @if (string.IsNullOrWhiteSpace(Model.Description))
-                    {
-                        <span class="text-muted">Chưa có mô tả</span>
-                    }
-                    else
-                    {
-                        @Model.Description
-                    }
+                    <hr />
+
+                    <!-- Parent Category -->
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Danh mục cha</div>
+                        <div class="col-md-8">
+                            @if (Model.ParentCode == null)
+                            {
+                                <span class="text-muted">
+                                    <i class="bi bi-folder me-1"></i>
+                                    Danh mục gốc
+                                </span>
+                            }
+                            else
+                            {
+                                <span>
+                                    Mã DDC: @Model.ParentCode
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Book Count -->
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Số lượng sách</div>
+                        <div class="col-md-8">
+                            <span class="badge bg-info">
+                                @(Model.Books?.Count ?? 0) sách
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer">
+                    <form asp-action="Delete"
+                          asp-route-id="@Model.Id"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>
+                            Xác nhận xóa
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-secondary ms-2">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Hủy
+                        </a>
+                    </form>
                 </div>
             </div>
-
-            <hr />
-
-            <div class="row">
-                <div class="col-md-3 fw-bold">Số lượng sách</div>
-                <div class="col-md-9">
-                    @(Model.Books?.Count ?? 0) sách
-                </div>
-            </div>
-
         </div>
 
-        <div class="card-footer">
-            <form asp-action="Delete" method="post">
-                <input type="hidden" asp-for="Id" />
+        <!-- Information -->
+        <div class="col-lg-4 col-xl-5">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Lưu ý
+                    </h3>
+                </div>
 
-                <button type="submit"
-                        class="btn btn-danger"
-                        onclick="return confirm('Bạn có chắc chắn muốn xóa thể loại này không?');">
-                    <i class="bi bi-trash me-1"></i>
-                    Xác nhận xóa
-                </button>
+                <div class="card-body">
+                    <p>
+                        Danh mục được sử dụng để phân loại sách trong thư viện.
+                    </p>
 
-                <a asp-action="Index" class="btn btn-secondary ms-2">
-                    <i class="bi bi-arrow-left me-1"></i>
-                    Hủy
-                </a>
-            </form>
+                    <div class="alert alert-danger mb-0">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        Nếu danh mục đang được sách hoặc danh mục con sử dụng,
+                        hãy kiểm tra các dữ liệu liên quan trước khi xóa để
+                        tránh lỗi liên kết.
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

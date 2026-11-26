@@ -31,7 +31,7 @@ namespace Library.Models
     }
     public enum UseRole
     {
-        ADMIN, 
+        ADMIN,
         LIBRARIAN
     }
 }

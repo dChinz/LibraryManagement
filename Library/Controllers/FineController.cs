@@ -1,8 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Library.Data;
 using Library.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
+namespace Library.Controllers
+{
 public class FineController : Controller
 {
     private readonly LibraryContext _context;
@@ -147,7 +149,6 @@ public class FineController : Controller
             .Include(f => f.BorrowRecord)
                 .ThenInclude(b => b.Member)
             .Include(f => f.BorrowRecord)
-                .ThenInclude(b => b.Book)
             .AsQueryable();
 
         // 7. Lọc theo mã lượt mượn nếu được chuyển từ bảng mượn sách.
@@ -269,4 +270,5 @@ public class FineController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+}
 }

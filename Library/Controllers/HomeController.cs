@@ -111,7 +111,6 @@ namespace Library.Controllers
 
             var recentBorrows = await _context.BorrowRecords
                 .Include(b => b.Member)
-                .Include(b => b.Book)
                 .OrderByDescending(b => b.BorrowDate)
                 .Take(7)
                 .ToListAsync();

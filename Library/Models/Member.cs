@@ -1,5 +1,5 @@
-﻿using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Library.Models
 {
@@ -10,6 +10,8 @@ namespace Library.Models
             BorrowRecords = new HashSet<BorrowRecord>();
         }
         public int Id { get; set; }
+
+        [Display(Name = "Mã độc giả")]
         public string? MemberCode { get; set; }
 
         [Required(ErrorMessage = "Tên độc giả không được để trống")]
@@ -33,19 +35,24 @@ namespace Library.Models
         public DateTime JoinDate { get; set; } = DateTime.Now;
 
         [Display(Name = "Hết hạn")]
-        [DataType(DataType.Date)] 
+        [DataType(DataType.Date)]
 
         public DateTime ExpiryDate { get; set; }
 
-        [Display(Name = "Tình trạng")]
+        [Display(Name = "Trạng thái thẻ")]
         public MemberStatus Status { get; set; } = MemberStatus.ACTIVE;
 
-        [Display(Name = "Đánh mất sách")]
+        [Display(Name = "Mất sách")]
         public int LostBookCount { get; set; }
         public DateTime? DeletedAt { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
         public virtual ICollection<BorrowRecord> BorrowRecords { get; set; }
+
+        [NotMapped]
+        public int BorrowingCount { get; set; }
+        [NotMapped]
+        public int OverdueCount { get; set; }
     }
     public enum MemberStatus
     {

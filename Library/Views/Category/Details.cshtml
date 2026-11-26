@@ -38,20 +38,6 @@
             </div>
             <hr />
             <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Mô tả</div>
-                <div class="col-md-9">
-                    @if (string.IsNullOrWhiteSpace(Model.Description))
-                    {
-                        <span class="text-muted">Chưa có mô tả</span>
-                    }
-                    else
-                    {
-                        @Model.Description
-                    }
-                </div>
-            </div>
-            <hr />
-            <div class="row mb-3">
                 <div class="col-md-3 fw-bold">Số lượng sách</div>
                 <div class="col-md-9">
                     @(Model.Books?.Count ?? 0) sách

@@ -1,4 +1,4 @@
-@model Library.Models.BorrowRecord
+@* @model Library.Models.BorrowRecord
 
 @{
     ViewData["Title"] = "Xóa lượt mượn";
@@ -88,14 +88,14 @@
                         </div>
 
                         <div class="col-md-8">
-                            @if (Model.Book != null)
+                            @if (Model.BookCopy != null)
                             {
                                 <div>
-                                    @Model.Book.Title
+                                    @Model.BookCopy.Title
                                 </div>
 
                                 <div class="text-muted small">
-                                    ISBN: @Model.Book.Isbn
+                                    ISBN: @Model.BookCopy.Isbn
                                 </div>
                             }
                             else
@@ -298,4 +298,4 @@
             </div>
         </div>
     </div>
-</div>
+</div> *@

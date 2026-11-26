@@ -2,55 +2,53 @@
 @{
     ViewData["Title"] = "Quản lý mượn sách";
 
-    var borrowingRecords =
-        ViewBag.BorrowingRecords as List<Library.Models.BorrowRecord>
+    var borrowingRecords = ViewBag.BorrowingRecords as List<Library.Models.BorrowRecord>
         ?? new List<Library.Models.BorrowRecord>();
 
-    var returnedRecords =
-        ViewBag.ReturnedRecords as List<Library.Models.BorrowRecord>
+    var returnedRecords = ViewBag.ReturnedRecords as List<Library.Models.BorrowRecord>
         ?? new List<Library.Models.BorrowRecord>();
+
+    var fines = ViewBag.Fines as List<Library.Models.Fine>
+                ?? new List<Library.Models.Fine>();
 }
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="mb-1">Quản lý mượn sách</h1>
-            <p class="text-muted mb-0">
-                Quản lý thông tin mượn và trả sách trong thư viện
-            </p>
+    <div class="position-relative">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="mb-1">Quản lý mượn sách</h1>
+                <p class="text-muted mb-0">
+                    Quản lý thông tin mượn và trả sách trong thư viện
+                </p>
+            </div>
+
+            <div>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Thêm lượt mượn
+                </a>
+            </div>
         </div>
+
         @if (TempData["Success"] != null)
         {
-            <div class="alert alert-success alert-dismissible fade show"
+            <div class="alert alert-success alert-dismissible fade show position-absolute top-100 end-0 shadow"
+                 style="z-index: 1050; min-width: 300px; max-width: 450px; transform: translateY(-110%);"
                  role="alert">
-                <i class="bi bi-check-circle me-2"></i>
                 @TempData["Success"]
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"
-                        aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
             </div>
         }
 
         @if (TempData["Error"] != null)
         {
-            <div class="alert alert-danger alert-dismissible fade show"
+            <div class="alert alert-danger alert-dismissible fade show position-absolute top-0 end-0 shadow"
+                 style="z-index: 1050; min-width: 300px; max-width: 450px; transform: translateY(-110%);"
                  role="alert">
-                <i class="bi bi-exclamation-circle me-2"></i>
-                @TempData["Error"]
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"
-                        aria-label="Close"></button>
+                @TempData["Error"] 
+                <button class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
             </div>
         }
-        <div>
-            <a asp-action="Create" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1"></i>
-                Thêm lượt mượn
-            </a>
-        </div>
+
     </div>
 
     <div class="card">
@@ -67,27 +65,58 @@
             </div>
         </div>
 
-        <div class="card-body">
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <div class="input-group">
-                        <span class="input-group-text">
-                            <i class="bi bi-search"></i>
-                        </span>
+        <!-- Search -->
+        <div class="card-body border-bottom">
+            <form asp-controller="BorrowRecord"
+                    asp-action="Index"
+                    method="get">
 
-                        <input type="text"
-                               id="searchBorrow"
-                               class="form-control"
-                               placeholder="Tìm kiếm lượt mượn..." />
+                <input type="hidden" name="borrowPage" value="1" />
+                <input type="hidden" name="returnedPage" value="1" />
+
+                @if (ViewBag.CurrentMember != null)
+                {
+                    <input type="hidden"
+                            name="memberId"
+                            value="@ViewBag.CurrentMember.Id" />
+                }
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="input-group flex-grow-1">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+
+                                <input type="text"
+                                        id="searchBorrow"
+                                        name="searchString"
+                                        value="@ViewBag.SearchString"
+                                        class="form-control"
+                                        placeholder="Tìm độc giả, tên sách, lượt mượn..." />
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary text-nowrap">
+                                <i class="bi bi-search me-1"></i>
+                                Tìm kiếm
+                            </button>
+
+                            <a asp-controller="BorrowRecord"
+                                asp-action="Index"
+                                asp-route-memberId="@ViewBag.CurrentMember?.Id"
+                                class="btn btn-secondary text-nowrap">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Xóa lọc
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </form>
         </div>
 
-        <!-- ========================= -->
         <!-- ĐANG MƯỢN + QUÁ HẠN -->
-        <!-- ========================= -->
-
         <div class="card-header border-top">
             <div class="d-flex justify-content-between align-items-center">
                 <h4 class="mb-0">
@@ -95,24 +124,55 @@
                     Đang mượn / Quá hạn
                 </h4>
 
-                <span class="badge text-bg-warning">
-                    @borrowingRecords.Count lượt
-                </span>
+                <div class="d-flex align-items-center gap-2">
+
+                    <form asp-controller="BorrowRecord"
+                          asp-action="Index"
+                          method="get"
+                          class="d-flex align-items-center gap-2">
+
+                        <input type="hidden" name="searchString" value="@ViewBag.SearchString" />
+                        <input type="hidden" name="memberId" value="@ViewBag.CurrentMember?.Id" />
+                        <input type="hidden" name="borrowPage" value="1" />
+                        <input type="hidden" name="returnedPage" value="@Context.Request.Query["returnedPage"]" />
+                        <input type="hidden" name="returnedStatus" value="@ViewBag.ReturnedStatus" />
+
+                        <select name="borrowingStatus"
+                                class="form-select form-select-sm"
+                                style="width: 180px;"
+                                onchange="this.form.submit()">
+
+                            <option value="" selected="@(string.IsNullOrEmpty(ViewBag.BorrowingStatus as string))">
+                                Tất cả trạng thái
+                            </option>
+
+                            <option value="BORROWING" selected="@((ViewBag.BorrowingStatus as string) == "BORROWING")">
+                                Đang mượn
+                            </option>
+
+                            <option value="OVERDUE" selected="@((ViewBag.BorrowingStatus as string) == "OVERDUE")">
+                                Quá hạn
+                            </option>
+                        </select>
+
+                        <span class="badge text-bg-warning text-nowrap">
+                            @ViewBag.BorrowingPagination.TotalItems lượt
+                        </span>
+                    </form>
+                </div>
             </div>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle mb-0 borrow-table">
+            <table id="borrowingTable" class="table table-bordered table-hover align-middle mb-0 borrow-table">
                 <thead class="table-light">
                     <tr>
-                        <th style="width: 60px;">#</th>
+                        <th style="width: 60px;">STT</th>
+                        <th>Mã phiếu / Ngày mượn</th>
                         <th>Độc giả</th>
-                        <th>Sách</th>
-                        <th>Ngày mượn</th>
+                        <th>Sách & mã vạch</th>
                         <th>Hạn trả</th>
-                        <th>Ngày trả</th>
-                        <th>Trạng thái</th>
-                        <th>Ghi chú</th>
+                        <th style="width: 200px;">Trạng thái</th>
                         <th style="width: 170px;">Thao tác</th>
                     </tr>
                 </thead>
@@ -122,44 +182,60 @@
                     {
                         @foreach (var item in borrowingRecords)
                         {
-                            <tr>
+                            <tr data-status = "@item.Status.ToString()" >
                                 <td>
                                     @item.Id
                                 </td>
 
                                 <td>
-                                    <span class="badge text-bg-secondary">
-                                        <i class="bi bi-person me-1"></i>
-                                        @item.Member?.FullName
-                                    </span>
+                                    <div class="d-flex flex-column">
+                                        <div class="fw-semibold">@item.BorrowCode</div>
+                                        <span class="font-monospace">@item.BorrowDate.ToString("dd/MM/yyyy")</span>
+                                    </div>
                                 </td>
 
                                 <td>
-                                    <span class="badge text-bg-info">
-                                        <i class="bi bi-book me-1"></i>
-                                        @item.Book?.Title
-                                    </span>
+                                    <div class="d-flex flex-column">
+                                        <strong>@item.Member?.FullName</strong>
+                                        <span class="font-monospace">@item.Member?.MemberCode</span>
+                                    </div>
                                 </td>
 
                                 <td>
-                                    @item.BorrowDate.ToString("dd/MM/yyyy")
+                                    <div class="d-flex flex-column">
+                                        <strong>@item.BookCopy?.Book?.Title</strong>
+                                        <span class="font-monospace">@item.BookCopy?.CopyId</span>
+                                    </div>
                                 </td>
+                                @{
+                                    int overdueDays = Math.Max(0, (DateTime.Now.Date - item.DueDate.Date).Days);
+                                    int remainingDays = Math.Max(0, (item.DueDate.Date - DateTime.Now.Date).Days);
+                                    var fine = fines.FirstOrDefault(f => f.BorrowRecordId == item.Id);
+                                }
 
                                 <td>
-                                    @item.DueDate.ToString("dd/MM/yyyy")
-                                </td>
+                                    <div class="d-flex flex-column">
+                                        <strong>@item.DueDate.ToString("dd/MM/yyyy")</strong>
 
-                                <td>
-                                    @if (item.ReturnDate.HasValue)
-                                    {
-                                        @item.ReturnDate.Value.ToString("dd/MM/yyyy")
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">
-                                            Chưa trả
-                                        </span>
-                                    }
+                                        @if (overdueDays > 0)
+                                        {
+                                            <span class="font-monospace text-danger">
+                                                (Quá hạn @overdueDays ngày)
+                                            </span>
+                                        }
+                                        else if (remainingDays > 0)
+                                        {
+                                            <span class="font-monospace text-success">
+                                                (Còn @remainingDays ngày)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="font-monospace text-warning">
+                                                (Đến hạn hôm nay)
+                                            </span>
+                                        }
+                                    </div>
                                 </td>
 
                                 <td>
@@ -170,45 +246,39 @@
                                             Đang mượn
                                         </span>
                                     }
-
                                     else if (item.Status.ToString() == "OVERDUE")
                                     {
-                                        <a asp-controller="Fine"
-                                           asp-action="Index"
-                                           asp-route-searchString="@item.Id"
-                                           class="badge text-bg-danger text-decoration-none"
-                                           title="Xem tiền phạt của lượt mượn #@item.Id">
-                                            <i class="bi bi-exclamation-triangle me-1"></i>
-                                            Quá hạn
-                                            <i class="bi bi-box-arrow-up-right ms-1"></i>
-                                        </a>
-                                    }
-                                </td>
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <div>
+                                                <span class="badge text-bg-danger">
+                                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                                    Quá hạn
+                                                </span>
 
-                                <td class="note-column" title="@item.Note">
-                                    @if (!string.IsNullOrWhiteSpace(item.Note))
-                                    {
-                                        @item.Note
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">
-                                            Không có
-                                        </span>
+                                                <div class="small mt-1">
+                                                    @if (fine != null)
+                                                    {
+                                                        <span>Phạt: @fine.Amount.ToString("N0")đ</span>
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            @* <a asp-controller="Fine"
+                                                asp-action="Index"
+                                                asp-route-searchString="@item.Id"
+                                                class="text-primary text-nowrap"
+                                                title="Xem tiền phạt">
+                                                Thu phạt
+                                                <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                            </a> *@
+                                        </div>
                                     }
                                 </td>
 
                                 <td>
                                     <div class="d-flex flex-wrap gap-1">
-                                        <a asp-action="Edit"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-warning"
-                                           title="Chỉnh sửa">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
 
-                                        @if (item.Status == Library.Models.BookStatus.BORROWING
-                                            || item.Status == Library.Models.BookStatus.OVERDUE)
+                                        @if (item.Status == Library.Models.BookStatus.BORROWING || item.Status == Library.Models.BookStatus.OVERDUE)
                                         {
                                             <!-- Xác nhận trả sách -->
                                             <form asp-action="ConfirmReturn"
@@ -242,25 +312,38 @@
                                                 </button>
                                             </form>
                                         }
-                                        else if (item.Status == Library.Models.BookStatus.RETURNED)
+
+                                        @if (item.BorrowDate.Date == DateTime.Now.Date)
                                         {
-                                            <span class="badge text-bg-success align-self-center">
-                                                Đã trả
-                                            </span>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    title="Hủy phiếu"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#cancelModal"
+                                                    data-id="@item.Id">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
                                         }
-                                        else if (item.Status == Library.Models.BookStatus.LOST)
+                                        else if(item.Status == Library.Models.BookStatus.BORROWING)
                                         {
-                                            <span class="badge text-bg-danger align-self-center">
-                                                Đã mất
-                                            </span>
+                                            <form asp-controller="BorrowRecord"
+                                                  asp-action="Extend"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('Bạn có chắc chắn muốn gia hạn thêm 7 ngày?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden" name="id" value="@item.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        title="Gia hạn thêm 7 ngày">
+                                                    <i class="bi bi-calendar-plus"></i>
+                                                </button>
+                                            </form>
                                         }
 
-                                        <a asp-action="Delete"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-outline-danger"
-                                           title="Xóa lượt mượn">
-                                            <i class="bi bi-trash"></i>
-                                        </a>
                                     </div>
                                 </td>
 
@@ -291,10 +374,69 @@
             )
         </div>
 
-        <!-- ========================= -->
-        <!-- ĐÃ TRẢ -->
-        <!-- ========================= -->
+        <!-- Modal hủy phiếu mượn -->
+        <div class="modal fade" id="cancelModal" tabindex="-1"
+                aria-labelledby="cancelModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
 
+                    <form asp-action="Cancel" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="id" id="cancelBorrowId" />
+
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="cancelModalLabel">
+                                <i class="bi bi-x-circle text-danger me-2"></i>
+                                Hủy phiếu mượn
+                            </h5>
+
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Đóng"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <p>
+                                Bạn có chắc chắn muốn hủy phiếu mượn này không?
+                            </p>
+
+                            <label for="cancelReason" class="form-label">
+                                Lý do hủy <span class="text-danger">*</span>
+                            </label>
+
+                            <textarea id="cancelReason"
+                                        name="reason"
+                                        class="form-control"
+                                        rows="3"
+                                        maxlength="500"
+                                        placeholder="Nhập lý do hủy phiếu mượn..."
+                                        required></textarea>
+
+                            <div class="form-text">
+                                Tối đa 500 ký tự.
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Quay lại
+                            </button>
+
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Xác nhận hủy
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ĐÃ TRẢ -->
         <div class="card-header border-top">
             <div class="d-flex justify-content-between align-items-center">
                 <h4 class="mb-0">
@@ -302,25 +444,56 @@
                     Đã trả
                 </h4>
 
-                <span class="badge text-bg-success">
-                    @returnedRecords.Count lượt
-                </span>
+                <div class="d-flex align-items-center gap-2">
+                    <form asp-controller="BorrowRecord"
+                          asp-action="Index"
+                          method="get"
+                          class="d-flex align-items-center gap-2">
+
+                        <input type="hidden" name="searchString" value="@ViewBag.SearchString" />
+                        <input type="hidden" name="memberId" value="@ViewBag.CurrentMember?.Id" />
+                        <input type="hidden" name="borrowPage" value="@Context.Request.Query["borrowPage"]" />
+                        <input type="hidden" name="returnedPage" value="1" />
+                        <input type="hidden" name="borrowingStatus" value="@ViewBag.BorrowingStatus" />
+
+                        <select name="returnedStatus"
+                                class="form-select form-select-sm"
+                                style="width: 180px;"
+                                onchange="this.form.submit()">
+
+                            <option value="" selected="@(string.IsNullOrEmpty(ViewBag.ReturnedStatus as string))">
+                                Tất cả trạng thái
+                            </option>
+
+                            <option value="RETURNED" selected="@((ViewBag.ReturnedStatus as string) == "RETURNED")">
+                                Đã trả
+                            </option>
+
+                            <option value="CANCELLED" selected="@((ViewBag.ReturnedStatus as string) == "CANCELLED")">
+                                Đã hủy
+                            </option>
+                        </select>
+
+                        <span class="badge text-bg-success text-nowrap">
+                            @ViewBag.ReturnedPagination.TotalItems lượt
+                        </span>
+                    </form>
+                </div>
             </div>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle mb-0 borrow-table">
+            <table id="returnedTable" class="table table-bordered table-hover align-middle mb-0 borrow-table">
                 <thead class="table-light">
                     <tr>
-                        <th style="width: 60px;">#</th>
+                        <th style="width: 60px;">STT</th>
+                        <th>Mã phiếu / Ngày mượn</th>
                         <th>Độc giả</th>
-                        <th>Sách</th>
-                        <th>Ngày mượn</th>
-                        <th>Hạn trả</th>
+                        <th>Sách & mã vạch</th>
                         <th>Ngày trả</th>
-                        <th>Trạng thái</th>
+                        <th style="width: 200px;">Trạng thái</th>
                         <th>Ghi chú</th>
-                        <th style="width: 150px;">Thao tác</th>
+                        <th style="width: 100px;" class="text-center">Thao tác</th>
                     </tr>
                 </thead>
 
@@ -329,34 +502,33 @@
                     {
                         @foreach (var item in returnedRecords)
                         {
-                            <tr>
+                            <tr data-status="@item.Status.ToString()">
                                 <td>
                                     @item.Id
                                 </td>
 
                                 <td>
-                                    <span class="badge text-bg-secondary">
-                                        <i class="bi bi-person me-1"></i>
-                                        @item.Member?.FullName
-                                    </span>
+                                    <div class="d-flex flex-column">
+                                        <div class="fw-semibold">@item.BorrowCode</div>
+                                        <span class="font-monospace">@item.BorrowDate.ToString("dd/MM/yyyy")</span>
+                                    </div>
                                 </td>
 
                                 <td>
-                                    <span class="badge text-bg-info">
-                                        <i class="bi bi-book me-1"></i>
-                                        @item.Book?.Title
-                                    </span>
+                                    <div class="d-flex flex-column">
+                                        <strong>@item.Member?.FullName</strong>
+                                        <span class="font-monospace">@item.Member?.MemberCode</span>
+                                    </div>
                                 </td>
 
                                 <td>
-                                    @item.BorrowDate.ToString("dd/MM/yyyy")
+                                    <div class="d-flex flex-column">
+                                        <strong>@item.BookCopy?.Book?.Title</strong>
+                                        <span class="font-monospace">@item.BookCopy?.CopyId</span>
+                                    </div>
                                 </td>
 
-                                <td>
-                                    @item.DueDate.ToString("dd/MM/yyyy")
-                                </td>
-
-                                <td>
+                               <td>
                                     @if (item.ReturnDate.HasValue)
                                     {
                                         @item.ReturnDate.Value.ToString("dd/MM/yyyy")
@@ -364,55 +536,94 @@
                                     else
                                     {
                                         <span class="text-muted">
-                                            Chưa trả
+                                            Không có ngày trả
                                         </span>
                                     }
                                 </td>
 
+                                @{
+                                    int overdueDays = Math.Max(0, (DateTime.Now.Date - item.DueDate.Date).Days);
+                                    int remainingDays = Math.Max(0, (item.DueDate.Date - DateTime.Now.Date).Days);
+                                    var fine = fines.FirstOrDefault(f => f.BorrowRecordId == item.Id);
+                                }
                                 <td>
-                                    <span class="badge text-bg-success">
-                                        <i class="bi bi-check-circle me-1"></i>
-                                        Đã trả
-                                    </span>
-                                </td>
-
-                                <td class="note-column" title="@item.Note">
-                                    @if (!string.IsNullOrWhiteSpace(item.Note))
+                                    @if (item.Status == BookStatus.CANCELLED)
                                     {
-                                        @item.Note
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">
-                                            Không có
+                                        <span class="badge text-bg-secondary">
+                                            <i class="bi bi-x-circle"></i>
+                                            Đã hủy
                                         </span>
                                     }
+                                    else if(item.Status == BookStatus.LOST)
+                                    {
+                                        
+                                         <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <div>
+                                                <span class="badge bg-danger">Mất sách</span>
+
+                                                <div class="small mt-1">
+                                                    @if (fine != null)
+                                                    {
+                                                        <span>Phạt: @fine.Amount.ToString("N0")đ</span>
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            @if (fine != null)
+                                            {
+                                                <a asp-controller="Fine"
+                                                   asp-action="Index"
+                                                   asp-route-searchString="@item.Id"
+                                                   class="text-primary text-nowrap"
+                                                   title="Xem tiền phạt của lượt mượn #@item.Id">
+                                                    Thu phạt
+                                                    <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    }
+                                    else if (item.Status == BookStatus.RETURNED)
+                                    {
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <div>
+                                                <span class="badge text-bg-success">
+                                                    <i class="bi bi-check-circle me-1"></i>
+                                                    Đã trả
+                                                </span>
+
+                                                <div class="small mt-1">
+                                                    @if (fine != null)
+                                                    {
+                                                        <span>Phạt: @fine.Amount.ToString("N0")đ</span>
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            @if (fine != null)
+                                            {
+                                                <a asp-controller="Fine"
+                                                   asp-action="Index"
+                                                   asp-route-searchString="@item.Id"
+                                                   class="text-primary text-nowrap"
+                                                   title="Xem tiền phạt của lượt mượn #@item.Id">
+                                                    Thu phạt
+                                                    <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    }
                                 </td>
 
+                                <td>@item.Note</td>
+
                                 <td>
-                                    <div class="btn-group" role="group">
-                                        <a asp-action="Details"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-info"
-                                           title="Xem chi tiết">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
-
-                                        <a asp-action="Edit"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-warning"
-                                           title="Chỉnh sửa">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
-
-                                        <a asp-action="Delete"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-danger"
-                                           title="Xóa">
-                                            <i class="bi bi-trash"></i>
+                                    <div class="d-flex flex-wrap gap-1 justify-content-center">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info" title="Xem chi tiết">
+                                            Chi tiết
                                         </a>
                                     </div>
                                 </td>
+
                             </tr>
                         }
                     }
@@ -448,23 +659,72 @@
 </div>
 
 @section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
     <script>
-        document.getElementById("searchBorrow").addEventListener("keyup", function () {
-            const keyword = this.value.toLowerCase().trim();
+        document.addEventListener('DOMContentLoaded', function () {
+            const cancelModal = document.getElementById('cancelModal');
 
-            const tables = document.querySelectorAll(".borrow-table");
+            if (!cancelModal) return;
 
-            tables.forEach(function (table) {
-                const rows = table.querySelectorAll("tbody tr:not(.empty-row)");
+            cancelModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const borrowId = button.getAttribute('data-id');
 
-                rows.forEach(function (row) {
-                    const text = row.textContent.toLowerCase();
-
-                    row.style.display = text.includes(keyword)
-                        ? ""
-                        : "none";
-                });
+                document.getElementById('cancelBorrowId').value = borrowId;
+                document.getElementById('cancelReason').value = '';
             });
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Bộ lọc bảng 1: Đang mượn / Quá hạn
+            const borrowingStatusFilter =
+                document.getElementById('borrowingStatusFilter');
+
+            if (borrowingStatusFilter) {
+                borrowingStatusFilter.addEventListener('change', function () {
+                    const selectedStatus = this.value;
+                    const rows = document.querySelectorAll(
+                        '#borrowingTable tbody tr[data-status]'
+                    );
+
+                    rows.forEach(function (row) {
+                        const rowStatus = row.dataset.status;
+
+                        row.style.display =
+                            selectedStatus === 'ALL' ||
+                            rowStatus === selectedStatus
+                                ? ''
+                                : 'none';
+                    });
+                });
+            }
+
+            // Bộ lọc bảng 2: Đã trả / Đã hủy
+            const returnedStatusFilter =
+                document.getElementById('returnedStatusFilter');
+
+            if (returnedStatusFilter) {
+                returnedStatusFilter.addEventListener('change', function () {
+                    const selectedStatus = this.value;
+                    const rows = document.querySelectorAll(
+                        '#returnedTable tbody tr[data-status]'
+                    );
+
+                    rows.forEach(function (row) {
+                        const rowStatus = row.dataset.status;
+
+                        row.style.display =
+                            selectedStatus === 'ALL' ||
+                            rowStatus === selectedStatus
+                                ? ''
+                                : 'none';
+                    });
+                });
+            }
+
         });
     </script>
 }

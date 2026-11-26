@@ -1,5 +1,4 @@
-﻿using BCrypt.Net;
-using Library.Data;
+﻿using Library.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -70,7 +69,11 @@ namespace Library.Controllers
                     password,
                     user.PasswordHash);
             }
-            catch
+            catch (BCrypt.Net.SaltParseException)
+            {
+                passwordValid = false;
+            }
+            catch (ArgumentException)
             {
                 passwordValid = false;
             }

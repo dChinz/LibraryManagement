@@ -12,13 +12,6 @@
         </div>
 
         <div>
-            <a asp-action="Edit"
-               asp-route-id="@Model.Id"
-               class="btn btn-primary">
-                <i class="bi bi-pencil-square me-1"></i>
-                Chỉnh sửa
-            </a>
-
             <a asp-action="Index"
                class="btn btn-secondary ms-2">
                 <i class="bi bi-arrow-left me-1"></i>
@@ -45,7 +38,7 @@
 
                         <div class="col-md-8">
                             <span class="badge text-bg-secondary">
-                                #@Model.Id
+                                @Model.BorrowCode
                             </span>
                         </div>
                     </div>
@@ -81,14 +74,14 @@
                         </div>
 
                         <div class="col-md-8">
-                            @if (Model.Book != null)
+                            @if (Model.BookCopyId != null)
                             {
                                 <div class="fw-semibold">
-                                    @Model.Book.Title
+                                    @Model.BookCopy.Book?.Title
                                 </div>
 
                                 <div class="text-muted small">
-                                    ISBN: @Model.Book.Isbn
+                                    ISBN: @Model.BookCopy.Book?.Isbn
                                 </div>
                             }
                             else
@@ -250,7 +243,7 @@
                 </div>
 
                 <div class="card-body">
-                    @if (Model.Book != null)
+                    @* @if (Model.Book != null)
                     {
                         <h5 class="mb-2">
                             @Model.Book.Title
@@ -273,7 +266,7 @@
                         <span class="text-muted">
                             Không có thông tin sách
                         </span>
-                    }
+                    } *@
                 </div>
             </div>
 
